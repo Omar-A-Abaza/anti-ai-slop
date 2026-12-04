@@ -1,0 +1,10 @@
+data/*
+!data/my_writing/
+data/my_writing/*
+!data/my_writing/README.md
+models/
+__pycache__/
+*.gguf
+*.safetensors
+.env
+tools/
