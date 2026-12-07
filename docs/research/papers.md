@@ -1,9 +1,9 @@
 # Reading list: every paper used in the research
 
-Updated 2026-12-07 (files 01-03). Each entry has: **About** (1 line), **Found** (2 lines), **For us** (1 line).
+Updated 2026-12-07 (files 01-04). Each entry has: **About** (1 line), **Found** (2 lines), **For us** (1 line).
 "For us" is my judgment. Papers marked ⭐ are the ones most worth reading yourself.
 Sections: A = closest to our project, B = small-model methods, C = bigger models (beyond the Pi),
-D = background and pitfalls, E = data (file 02), F = same-author check (file 03).
+D = background and pitfalls, E = data (file 02), F = same-author check (file 03), G = AI detectors (file 04).
 
 ---
 
@@ -226,8 +226,67 @@ Tools (not papers): **faststylometry** (Burrows' Delta, MIT): https://github.com
 
 ---
 
+## G. AI detectors (file 04)
+(DAMAGE #16, Base Models Look Human #14 and Do LLMs Write Like Humans #15 also belong here.)
+
+**33. Binoculars (ICML 2024)**: https://arxiv.org/abs/2401.12070 · code (BSD-3): https://github.com/ahans30/Binoculars
+- About: A zero-shot detector that compares how surprising a text is to one model with how surprising one model finds another model's predictions.
+- Found: Very low false-positive rates on news, essays and creative writing with two 7B Falcon models, and no training needed.
+  On the RAID benchmark it was the best detector when false positives must be kept very low.
+- For us: A strong local detector *if* it works with a small Qwen pair on the Pi. Untested at that size, so we calibrate it ourselves.
+
+**34. Fast-DetectGPT (ICLR 2024)**: https://arxiv.org/abs/2310.05130 · code (MIT): https://github.com/baoguangsheng/fast-detect-gpt
+- About: Checks whether a text's word choices are "more typical than typical" for a scoring model, which is the mark of machine text.
+- Found: AUROC 0.93 on ChatGPT/GPT-4 text, 340x faster than the original DetectGPT.
+  Works with any causal LM as scorer. Llama-3-8B is best, smaller ones still work.
+- For us: **Our main local detector**: one small model, one pass per text, fine on the Pi.
+
+**⭐ 35. Smaller Language Models are Better Machine-Generated Text Detectors (EACL 2024)**: https://arxiv.org/abs/2305.09859
+- About: Tested which *scoring* model size works best for zero-shot detection of text from other models.
+- Found: OPT-125M scored AUC 0.81 on ChatGPT text, while GPT-J-6B scored 0.45 (worse than a coin flip).
+  Small, partly-trained models generalise best across generators.
+- For us: The reason a Pi-sized detector is a reasonable choice, not a compromise.
+
+**36. RAID: robust detector benchmark (ACL 2024)**: https://arxiv.org/abs/2405.07940 · https://github.com/liamdugan/raid
+- About: A benchmark of 10M+ documents from 11 models, 8 domains and 11 attacks (paraphrasing, typos, ...), scored at a fixed 5% false-positive rate.
+- Found: Few detectors work below 1% false positives, and Binoculars was best at low false-positive rates.
+  In the 2025 shared task, systems hit 99% on *known* generators, which doesn't carry over to new ones.
+- For us: Adopt their convention: set detector thresholds at 5% false positives on human text.
+
+**⭐ 37. Jabarian & Imas: Artificial Writing and Automated Detection (NBER 2025)**: https://www.nber.org/papers/w34223
+- About: An independent economics study of Pangram, GPTZero and Originality.ai, plus an open-source RoBERTa, on human and AI texts of varied length.
+- Found: The commercial tools had under 1% false positives, Pangram ~0%. Missed AI: GPTZero 0-2%, Pangram 2-4%, Originality 10-40%.
+  All degrade on passages under ~50 words. Pangram was also the cheapest.
+- For us: If we ever pay for one online check, Pangram is the evidence-backed pick. Score 150+-word chunks only.
+
+**38. Liang et al.: GPT detectors are biased against non-native English writers (Patterns 2023)**: https://arxiv.org/abs/2304.02819
+- About: Ran 7 popular detectors on TOEFL essays by non-native writers and on US 8th-grade essays.
+- Found: 61% of the TOEFL essays were wrongly flagged as AI, versus almost none of the native essays.
+  The cause: plain, predictable wording has low perplexity, which detectors read as "AI".
+- For us: Detectors can flag *my real writing*, so measure my own baseline first and report results relative to it.
+
+**39. RADAR: adversarially trained detector (NeurIPS 2023)**: https://arxiv.org/abs/2307.03838 · model: https://huggingface.co/TrustSafeAI/RADAR-Vicuna-7B
+- About: A RoBERTa detector trained in a "game" against a paraphraser that tries to fool it.
+- Found: Claimed robustness to paraphrasing in the original paper.
+  An independent test (DAMAGE) found it caught only 3-5% of AI essays at 5% false positives.
+- For us: Skip. Example of a trained classifier that doesn't generalise.
+
+**40. Evaluating AI-text detectors on Kazakh (2026)**: https://arxiv.org/abs/2610.15870
+- About: An independent test of public open-source detectors (OpenAI RoBERTa, Fakespot, HC3, Desklib) on unseen data.
+- Found: AUROC 0.50-0.65, near coin-flip for several. They rarely flag humans but miss most AI text.
+  A different language, so English results may be better.
+- For us: More evidence that off-the-shelf RoBERTa detectors are weak. Use zero-shot ones instead.
+
+**41. PAN 2025 "Voight-Kampff" AI detection task**: https://pan.webis.de/clef25/pan25-web/generated-content-analysis.html
+- About: A shared task on detecting AI text, including obfuscated text and human-AI co-written text. Baselines include Binoculars.
+- Found: On mixed human-AI text the best system reached F1 0.65 (baseline 0.48), so co-written text is hard.
+  Organisers frame AI detection as authorship verification ("is this the AI's style?").
+- For us: Our output is *meant* to be AI-drafted and written in my style, exactly the hard mixed case for detectors.
+
+---
+
 Seen but not read (couldn't extract): **AuthorMix (2026)**, per-author adapters mixed layer by layer:
 https://arxiv.org/abs/2603.23069
 
 ## How to explain this to someone
-These 32 papers fall into six groups. A few did nearly our exact project with small models. Some invented the tricks we're using, like blurring someone's writing and teaching a model to un-blur it. Some show what happens with much bigger models: a big model fine-tuned on an author's books out-wrote trained human writers. Some warn about traps, like tools that dodge AI detectors but wreck the text. And some cover the data: how much writing you need, and why your essay voice and your texting voice look like two different people to a machine. And some are about measuring: small "style fingerprint" models that score how much a text sounds like a given person. The big lesson: removing the "AI feel" is easy, sounding like one specific person is the hard part, and more of your own writing plus a model trained (not just prompted) is what gets you there.
+These 41 papers fall into seven groups. A few did nearly our exact project with small models. Some invented the tricks we're using, like blurring someone's writing and teaching a model to un-blur it. Some show what happens with much bigger models: a big model fine-tuned on an author's books out-wrote trained human writers. Some warn about traps, like tools that dodge AI detectors but wreck the text. And some cover the data: how much writing you need, and why your essay voice and your texting voice look like two different people to a machine. And some are about measuring: small "style fingerprint" models that score how much a text sounds like a given person. And some test AI detectors: how they work, how often they wrongly flag real people, and which ones can run on a small computer. The big lesson: removing the "AI feel" is easy, sounding like one specific person is the hard part, and more of your own writing plus a model trained (not just prompted) is what gets you there.
