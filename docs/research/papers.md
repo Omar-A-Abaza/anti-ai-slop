@@ -1,9 +1,9 @@
 # Reading list: every paper used in the research
 
-Updated 2026-12-07 (files 01-04). Each entry has: **About** (1 line), **Found** (2 lines), **For us** (1 line).
+Updated 2026-12-07 (files 01-05). Each entry has: **About** (1 line), **Found** (2 lines), **For us** (1 line).
 "For us" is my judgment. Papers marked ⭐ are the ones most worth reading yourself.
 Sections: A = closest to our project, B = small-model methods, C = bigger models (beyond the Pi),
-D = background and pitfalls, E = data (file 02), F = same-author check (file 03), G = AI detectors (file 04).
+D = background and pitfalls, E = data (file 02), F = same-author check (file 03), G = AI detectors (file 04), H = register control (file 05).
 
 ---
 
@@ -285,8 +285,43 @@ Tools (not papers): **faststylometry** (Burrows' Delta, MIT): https://github.com
 
 ---
 
+## H. Register control: formal ↔ casual (file 05, for "Later")
+(StyleRemix #9 and TinyStyler #4 also belong here.)
+
+**42. Sennrich et al.: Controlling Politeness in NMT via Side Constraints (NAACL 2016)**: https://aclanthology.org/N16-1005/
+- About: Added a "polite" or "informal" tag to translation training data so the system could be told which register to produce.
+- Found: The tag reliably switched the output's politeness at run time.
+  One of the earliest, simplest demonstrations of control tags.
+- For us: The basis for tagging my chunks by register: free now, and gives a formal/casual switch later.
+
+**43. CTRL: Conditional Transformer Language Model (Salesforce, 2019)**: https://arxiv.org/abs/1909.05858
+- About: A 1.6B model trained with "control codes" (domain/style labels) at the start of every text.
+- Found: Changing the control code changed the style and domain of the generated text.
+  Showed control codes scale to many styles in one model.
+- For us: Confirms one model plus several tags works. No need for one model per register at first.
+
+**44. Continuous Language Model Interpolation (2024)**: https://arxiv.org/abs/2404.07117
+- About: Fine-tuned small adapters at the two extremes of each attribute (e.g. very formal / very casual), then blended the weights.
+- Found: Changing the blend weights gave predictable, smooth changes in each attribute.
+  Several attributes could be mixed at once.
+- For us: How a "formality slider" could work later: two register adapters plus a mix weight.
+
+**45. Konen et al.: Style Vectors for Steering Generative LLMs (Findings EACL 2024)**: https://aclanthology.org/2024.findings-eacl.52
+- About: Took the difference in a model's internal activations between styles and added it during generation, with no training.
+- Found: Steered sentiment and emotion styles, and the strength was more adjustable than with prompting.
+  A 2026 follow-up baked such directions into the weights and combined styles linearly (https://arxiv.org/abs/2603.03324).
+- For us: A no-training experiment for later, if tags feel too all-or-nothing.
+
+**46. GYAFC formality corpus (Rao & Tetreault, NAACL 2018)**: https://aclanthology.org/N18-1012/ · data: https://github.com/raosudha89/GYAFC-corpus
+- About: 110k informal↔formal sentence pairs from Yahoo Answers, with benchmarks for formality transfer.
+- Found: Became the standard formality-transfer benchmark (TinyStyler and others report on it).
+  Pairs are single sentences from a Q&A forum.
+- For us: Public backup data for teaching the formality *knob* if my own casual/formal text is thin. Never used as my voice.
+
+---
+
 Seen but not read (couldn't extract): **AuthorMix (2026)**, per-author adapters mixed layer by layer:
 https://arxiv.org/abs/2603.23069
 
 ## How to explain this to someone
-These 41 papers fall into seven groups. A few did nearly our exact project with small models. Some invented the tricks we're using, like blurring someone's writing and teaching a model to un-blur it. Some show what happens with much bigger models: a big model fine-tuned on an author's books out-wrote trained human writers. Some warn about traps, like tools that dodge AI detectors but wreck the text. And some cover the data: how much writing you need, and why your essay voice and your texting voice look like two different people to a machine. And some are about measuring: small "style fingerprint" models that score how much a text sounds like a given person. And some test AI detectors: how they work, how often they wrongly flag real people, and which ones can run on a small computer. The big lesson: removing the "AI feel" is easy, sounding like one specific person is the hard part, and more of your own writing plus a model trained (not just prompted) is what gets you there.
+These 46 papers fall into eight groups. A few did nearly our exact project with small models. Some invented the tricks we're using, like blurring someone's writing and teaching a model to un-blur it. Some show what happens with much bigger models: a big model fine-tuned on an author's books out-wrote trained human writers. Some warn about traps, like tools that dodge AI detectors but wreck the text. And some cover the data: how much writing you need, and why your essay voice and your texting voice look like two different people to a machine. And some are about measuring: small "style fingerprint" models that score how much a text sounds like a given person. And some test AI detectors: how they work, how often they wrongly flag real people, and which ones can run on a small computer. The last few are about adding a formal/casual switch later. The big lesson: removing the "AI feel" is easy, sounding like one specific person is the hard part, and more of your own writing plus a model trained (not just prompted) is what gets you there.
