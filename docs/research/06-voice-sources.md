@@ -22,7 +22,7 @@ All four have far more than 100k words, so data volume is not the risk. Cleaning
 - **Cleaning:** drop anthologies that list him as one author among many (e.g. *The Oxford Book of American Essays*), co-authored books, Gutenberg headers/footers, footnotes, and quoted letters/documents by others. Prefer his essays, editorials and histories over hunting narratives for the "formal" voice [judgment].
 - **Download size:** tens of MB of plain text.
 
-## 2. Antonin Scalia
+## 2. Antonin Scalia (replaced 2026-12-31 by Ruth Bader Ginsburg: same source and method, CourtListener API, author = Ginsburg; Supreme Court 1993-2020, plus D.C. Circuit 1980-1993 if more text is needed)
 - **Where:** CourtListener (Free Law Project) has every Supreme Court opinion with text, via REST API and quarterly bulk files. The full bulk opinions file is **far too big for the Pi's disk** (it covers all US courts), so use the **REST API filtered to the Supreme Court and to Scalia as author** (needs a free API token). Backup: Harvard's Caselaw Access Project joined to the Supreme Court Database's authorship field (1791-2011).
 - **Amount:** he wrote ~20+ opinions per term for ~30 terms (e.g. 23 in OT2013, the most on the Court), and SCOTUSblog noted he produced more pages than any colleague. ~600-900 opinions in total [estimate].
 - **Cleaning:** keep only opinions where he is the author (majority, concurrence, dissent); remove citations ("512 U.S. 1, 5 (1994)"), footnote markers, syllabi, and quoted statutes and lower-court text. Joint opinions he co-signed with others don't count.
