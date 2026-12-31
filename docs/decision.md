@@ -27,13 +27,16 @@ Legend: ✅ answered · ⏳ needs an answer · 🔁 later
 
 **8. ✅ Paper list?** One list, `docs/research/papers.md`. (2026-12-04)
 
-**9a. ✅ First voices (formal side, old vs new): start with these 4.** (2026-12-31)
-- **Theodore Roosevelt** (1900s, history/essays, public domain).
-- **Antonin Scalia** (1986-2016, Supreme Court opinions, public domain).
-- **Roger Ebert** (1967-2013, reviews and blog posts, semi-formal). His writing is copyrighted, so: experiments only, and no name on the public website until the legal side is checked.
-- Considered and dropped: modern NYT writers (copyrighted, and the NYT sues over AI training), VOA (many writers, not one person), pre-1931 writers other than Roosevelt (too old).
-- **Charles Krauthammer** (1980s-2018, Washington Post opinion columns, formal). Copyrighted: same rule as Ebert.
-- Considered for the journalist slot: Mike Royko, Ernie Pyle, Molly Ivins.
+**9a. ✅ First 4 voices (the formal-to-conversational side, old vs new).** (2026-12-31)
+| Voice | Era | Style | Legal |
+|---|---|---|---|
+| **Theodore Roosevelt** | 1900s | Formal, old (history, essays) | Public domain |
+| **Antonin Scalia** | 1986-2016 | Formal, modern (Supreme Court opinions) | Public domain |
+| **Roger Ebert** | 1967-2013 | Semi-formal, opinionated critic (reviews, blog) | Copyrighted; used **non-commercially**, credited by name. Raw text never goes in the repo; check rogerebert.com terms before collecting; check the model doesn't repeat reviews word for word |
+| **Ronald Reagan** | 1982-1989 | Conversational, spoken (Saturday radio addresses) | Public domain (presidential works) |
+
+- Considered and dropped: Charles Krauthammer (copyrighted, replaced by Reagan), modern NYT writers (copyrighted, the NYT sues over AI training), VOA (many writers), pre-1931 writers like Mencken and Lippmann (too old), Cory Doctorow (open license, but alive and an AI critic).
+- Casual (tweets) and email levels come later.
 
 ---
 

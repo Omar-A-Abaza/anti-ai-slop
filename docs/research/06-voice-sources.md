@@ -10,7 +10,8 @@ Target per voice: ~100k clean words for the "how many words" experiments (5k-100
 | Theodore Roosevelt | 1880s-1919 | Public domain everywhere | Project Gutenberg, Wikisource | 2M+ | Easy |
 | Antonin Scalia | 1986-2016 | Public domain (court opinions) | CourtListener API (Free Law Project) | 2-4M | Medium (strip citations) |
 | Roger Ebert | 1967-2013 | **Copyrighted** (Ebert Digital / rogerebert.com) | rogerebert.com archive | 4-7M | Medium (scrape politely, check terms) |
-| Charles Krauthammer | 1984-2018 | **Copyrighted** (Washington Post Writers Group) | Syndication sites (Townhall etc.) + books | ~1.4M | Hardest (scattered) |
+| Ronald Reagan | 1982-1989 | Public domain (presidential works) | Reagan Library radio addresses; American Presidency Project | ~230k (radio) + millions (other speeches) | Easy |
+| ~~Charles Krauthammer~~ | dropped 2026-12-31 (copyrighted, replaced by Reagan) | | | | |
 
 All four have far more than 100k words, so data volume is not the risk. Cleaning and legal care are.
 
@@ -31,7 +32,12 @@ All four have far more than 100k words, so data volume is not the risk. Cleaning
 - **Legal:** copyrighted. **Read the full rogerebert.com terms of use before scraping** (the search only showed part of it). Scrape slowly (1 request every few seconds), keep the raw text on the Pi only, never publish it in the repo. Training-only use, no name on the public website until checked (decision.md).
 - **Cleaning:** the site also hosts other critics; keep only pieces with Ebert as the byline. Remove star ratings, cast lists, and comments.
 
-## 4. Charles Krauthammer
+## 5. Ronald Reagan (added 2026-12-31)
+- **Where:** Reagan Presidential Library (reaganlibrary.gov) publishes his speeches, including ~330 Saturday radio addresses (1982-1989); the UCSB American Presidency Project has the Public Papers of the Presidents. Presidential speeches are US government works, so public domain.
+- **Amount:** ~330 radio addresses x ~700 words = ~230k words. If more is needed, add other speeches and remarks (prefer informal ones to keep the conversational voice).
+- **Cleaning:** drop audience reactions ("[Applause]"), intros by others, and Q&A by reporters. Speechwriters helped; Reagan edited heavily.
+
+## 4. Charles Krauthammer (dropped: copyrighted, replaced by Reagan; kept for reference)
 - **Where:** no single complete free archive found. Options:
   - Syndication sites that reprinted his Washington Post column: Townhall author pages (dated listings, at least 2009-2010 seen), Las Vegas Review-Journal opinion pages, and other papers.
   - Washington Post's own archive (paywalled).
@@ -44,10 +50,10 @@ All four have far more than 100k words, so data volume is not the risk. Cleaning
 1. Roosevelt: Gutenberg/Wikisource plain-text files (small).
 2. Scalia: CourtListener API key (free sign-up) + API pulls (a few hundred MB at most).
 3. Ebert: a polite scraper of rogerebert.com (tens of MB of text).
-4. Krauthammer: scrapers for 1-2 syndication sites; books optional.
+4. Reagan: radio address texts from the Reagan Library / American Presidency Project (small).
 
 ## Open questions
-- Ebert/Krauthammer: is training-only use acceptable to the owner given the copyright? (Recorded as the plan in decision.md; still worth a proper legal read before anything is public.)
+- Ebert: the owner chose non-commercial use with credit (decision.md). Still read the rogerebert.com terms before collecting.
 - Which Roosevelt works count as "formal" (histories/essays/editorials) vs. hunting/travel narratives?
 
 ## How to explain this to someone
