@@ -27,6 +27,8 @@ Legend: ✅ answered · ⏳ needs an answer · 🔁 later
 
 **8. ✅ Paper list?** One list, `docs/research/papers.md`. (2026-12-04)
 
+**9b. ✅ Which machine does what?** (2026-12-31) Heavy work (downloads, data, experiments, model conversion) moves to the owner's laptop by cloning the repo when the Pi's disk gets tight; training runs on Kaggle (or the laptop if it has an NVIDIA GPU, to be checked); **the Pi does the final hosting** (API + website + quantized models). Raw data is git-ignored, so the laptop re-runs the collection scripts in src/slop/data/.
+
 **9a. ✅ First 4 voices (the formal-to-conversational side, old vs new).** (2026-12-31)
 | Voice | Era | Style | Legal |
 |---|---|---|---|

@@ -3,3 +3,23 @@ channels: [conda-forge]
 dependencies:
   - python=3.11
   - pip
+  - cmake=4.4.3
+  - pip:
+      # CPU-only torch: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.16.0+cpu
+      - transformers==5.27.1
+      - peft==0.22.0
+      - datasets==5.2.0
+      - accelerate==1.16.0
+      - sentencepiece==0.2.3
+      - scikit-learn==1.9.1
+      - sentence-transformers==6.3.0
+      - pytest==9.2.0
+      - numpy==2.4.6
+      - huggingface_hub[cli]==2.9.0
+      - requests==2.34.2
+      - beautifulsoup4==4.15.0
+      - lxml==6.2.1
+      - protobuf==7.37.1
+      # gguf==0.19.0 is installed from ./tools/llama.cpp/gguf-py (llama.cpp build in tools/, git-ignored)
