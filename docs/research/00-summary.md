@@ -1,5 +1,7 @@
 # 00: Phase 1 summary (one page)
 
+> **Note (2026-12-30):** this research was written for the original version of the project (rewriting text into the owner's own voice). The project now trains public figures' voices instead. Most findings still apply; see `docs/decision.md` for what changed.
+
 Researched 2026-12-04 to 2026-12-07. Details are in files 01-05; every source is in `papers.md` (46 papers).
 Open questions and the plan are tracked in **`docs/decision.md`**.
 

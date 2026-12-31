@@ -1,4 +1,3 @@
-Put your own writing here: .txt or .md files, any length.
-Texts, messages, emails, essays, notes, posts: anything you wrote yourself, without AI.
-More variety helps; aim for 20,000+ words total if you can.
-This folder is git-ignored and never leaves the Pi.
+Personal mode (optional, not used by the website): put your own writing here as .txt or .md
+files to train a model on your own voice. This folder is git-ignored and never leaves your machine.
+A step-by-step guide will be added to the docs once the public models are trained.

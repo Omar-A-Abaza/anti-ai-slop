@@ -1,69 +1,151 @@
-# Decision: base model, training, pair generation, export
+# Decisions: open questions + the current plan
 
-## Pick
-- **Primary: Qwen2.5-1.5B-Instruct** (Apache-2.0). Standard Qwen2 architecture, so it has
-  mature support in transformers/peft and llama.cpp. Its English rewriting is good for its size,
-  and it runs at about 10 tok/s on a Pi 5 at Q4_K_M.
-- **Fallback (Pi-only path): Qwen2.5-0.5B-Instruct** (Apache-2.0). Same tokenizer and chat
-  template, so all code is shared. Weaker at keeping meaning, but small enough to LoRA-train on the Pi.
-- **Watch: Qwen3.5-0.8B / 2B** (Apache-2.0, released Mar 2026). These are newer, but they use a hybrid
-  Gated-DeltaNet architecture with a vision part. They need the latest llama.cpp, and CPU training in
-  transformers falls back to slow pure-torch kernels. Revisit once the pipeline works.
+- **Part 1: questions.** Write an answer on each **Answer:** line. Short is fine ("yes", "B", "not sure").
+- **Part 2: the technical plan.** Updated once the answers are in.
 
-## Candidates
-| Model | Params | License | Q4_K_M file / RAM | Pi 5 gen speed | Notes |
+Legend: ✅ answered · ⏳ needs an answer · 🔁 later
+
+---
+
+# Part 1: Questions
+
+## Already answered
+
+**1. ✅ Whose writing?** Public figures' published writing from before Nov 2022, preferably people who have died. Not the owner's writing. (2026-12-30)
+
+**2. ✅ How many levels?** Four: essays/papers · news/formal blogs/speeches · casual tweets/blogs · emails. (2026-12-30)
+
+**3. ✅ How many voices?** Two people per level, so 8 voices, mixing older and more recent writers. (2026-12-30)
+
+**4. ✅ What does a website user pick?** Either a level or one of the available people. (2026-12-30)
+
+**5. ✅ Where does training run?** Kaggle (free GPUs). (2026-12-30)
+
+**6. ✅ The old "sounds like me" version?** Kept in the repo as a documented "personal mode" (one worked example, docs, model and settings), not on the website. (2026-12-30)
+
+**7. ✅ Target hardware?** Runs on the Pi first; bigger hardware is a possible add-on. (2026-12-04)
+
+**8. ✅ Paper list?** One list, `docs/research/papers.md`. (2026-12-04)
+
+---
+
+## Needed before Phase 2
+
+**9. ⏳ Which 8 people?** Shortlist below (to be checked in Phase 1b: how many of their own words exist, license, cleanup).
+Mark the ones you want, or add others.
+
+| Level | Candidate | Era | Dead? | Source | Notes |
 |---|---|---|---|---|---|
-| Qwen2.5-1.5B-Instruct | 1.5B | Apache-2.0 | ~1.1 GB / ~1.5 GB | ~10 tok/s [1][2] | **primary** |
-| Qwen2.5-0.5B-Instruct | 0.5B | Apache-2.0 | ~0.4 GB / ~0.7 GB | ~25-30 tok/s (est., scaled) | **fallback** |
-| Qwen3-1.7B | 1.7B | Apache-2.0 | ~1.1 GB / ~1.6 GB | ~8 tok/s (Ollama) [1] | thinking-mode template adds hassle |
-| Llama-3.2-1B-Instruct | 1.2B | Llama community (gated) | ~0.8 GB / ~1.2 GB | ~11 tok/s (Ollama) [1] | gated download, weaker writer |
-| Gemma-3-1B-it | 1B | Gemma terms (gated) | ~0.8 GB / ~1.2 GB | ~10-15 tok/s [3] | gated download, non-OSI license |
-| SmolLM2-1.7B-Instruct | 1.7B | Apache-2.0 | ~1.1 GB / ~1.6 GB | ~8-10 tok/s (est.) | rewriting noticeably weaker |
-| Qwen3.5-0.8B / 2B | 0.8/2B | Apache-2.0 | 0.5 / 1.3 GB | n/a | new architecture, see above |
+| Essays / papers | Ralph Waldo Emerson or Mark Twain (essays) | 1800s | yes | Project Gutenberg (public domain) | Safe, lots of text, but very old-fashioned |
+| Essays / papers | A prolific arXiv author with CC-BY papers | 2010s | either | arXiv (CC-BY only) | Modern academic voice; strip math, tables, references |
+| News / formal / speeches | John F. Kennedy (speeches) | 1960s | yes | JFK Library (US government work, public domain) | Spoken, not written; speechwriters wrote much of it |
+| News / formal / speeches | FDR fireside chats, or Mark Twain's journalism | 1930s / 1800s | yes | Public domain | Alternatives for a second formal voice |
+| Casual | Norm Macdonald, Anthony Bourdain or Carrie Fisher (tweets) | 2010s | yes | Archived tweets | Getting tweets is the hard part (X API is paid; archives are patchy) |
+| Casual | Donald Trump (tweets) | 2009-2021 | no | Trump Twitter Archive (~56k tweets) | Easy to get; living politician (see question 10) |
+| Casual | Anonymous 2004 bloggers (Blog Authorship Corpus) | 2004 | n/a | Public research dataset | "Younger" casual voice, but no famous person; MySpace data was mostly lost in 2019 |
+| Emails | Jeffrey Epstein | 2000s-2010s | yes | Emails released by the House Oversight Committee / DOJ (2025) | See question 10 |
+| Emails | Hillary Clinton | 2009-2013 | no | State Dept FOIA release (~30k emails, public record) | Living politician; many emails are short forwards or written by aides |
+| Emails | Ken Lay (Enron) | 2000-2001 | yes | Enron email corpus (public via FERC) | Dead public figure; corpus also has thousands of living employees, so keep only his messages |
+| — | Kevin Hart | — | no | none | No public dataset and his tweets are copyrighted. Suggest skipping |
 
-Speeds are generation (decode) with 4 threads. Prompt processing is several times faster.
-llama.cpp runs ~10-20% faster than Ollama [3]. These numbers come from different setups. We will measure our own with llama-bench.
+Answer:
 
-## Training: LoRA with transformers + peft
-- Pi 5 CPU: 4x A76 cores with no bf16 matmul support, so training runs in fp32. Realistic PyTorch throughput is ~30-60 GFLOPS.
-  LoRA costs about 4 x params FLOPs per token (forward + backward through activations).
-- Data: 1.5k pairs x ~350 tokens (prompt + target) = ~0.5M tokens per epoch.
-  - **0.5B: ~1e15 FLOPs, about 5-9 h/epoch. The model is 2 GB in fp32, so RAM is OK.** This is feasible on the Pi.
-  - **1.5B: ~3e15 FLOPs, about 15-30 h/epoch. The model alone is 6 GB in fp32, so RAM is too tight with 8 GB.** Not realistic on the Pi.
-  - These are estimates. A 10-step smoke run will measure the real speed.
-- So the 1.5B is trained on **Kaggle (free 2x T4, 30 h/week)** or Colab: ~20-40 min for 3 epochs.
-  **This uploads the training pairs (my text), so it needs my explicit OK.**
-  If I say no: train the 0.5B on the Pi in the background (2-3 epochs = 1-1.5 days).
-- Settings: LoRA r=16, alpha=32, dropout 0.05, on all attention + MLP projections; lr 2e-4;
-  max_len 512; loss on the target (my text) only.
+**10. ⏳ Sensitive voices: Epstein, Clinton, Trump.** Nothing here is illegal to train on as a private experiment. The risks are about publishing them:
+- **Epstein:** his emails mention victims and living people, so only his own sentences can be kept and names have to be removed. A public "Epstein voice" button may look bad on a portfolio site or in interviews, and some hosting or ad platforms may object. His own writing may also be mostly very short one-liners (to be checked).
+- **Clinton / Trump:** both are living politicians. A tool that writes "in their voice" can be used for fake quotes and misinformation, and many platforms' rules ban impersonating real people.
+- Options:
+  - A) Train them as experiments but keep them off the public website.
+  - B) Put them on the website with a clear "parody / style imitation" label and refuse prompts that look like fake statements.
+  - C) Skip them.
+- Recommended: A for now, and decide on B once we see the results.
 
-## Pair generator (my text -> AI-style text), LOCAL
-- **Qwen2.5-3B-Instruct GGUF Q4_K_M** (~2.1 GB) via llama.cpp. The license is *qwen-research*
-  (non-commercial), which is fine for personal use. Expected speed is ~5 tok/s gen and ~40 tok/s prompt.
-- 1.5k pairs x (~400 prompt + ~300 output tokens): ~4 h prompt + ~25 h gen = **~1-1.5 days**
-  in the background. A faster alternative is the 1.5B primary model as generator (~12 h, but more
-  generic AI-style text). Several style prompts plus temperature 0.7-1.0 give variety.
-- Opt-in only: the Claude API would do this in minutes and better, but it sends my text to a cloud
-  API. We only use it if I OK it.
+Answer:
 
-## Inference / export
-- Build llama.cpp from source with cmake (CPU, ARM NEON, dotprod are auto-detected).
-- Pipeline: `convert_hf_to_gguf.py` base -> f16 GGUF. Then either merge the LoRA in peft and convert,
-  or `convert_lora_to_gguf.py` + `llama-export-lora`. Then `llama-quantize` to Q4_K_M (or Q5_K_M if
-  quality needs it). Final model is ~1.1 GB and runs at ~10 tok/s on the Pi, so a 200-word rewrite takes ~30 s.
-- Temporary disk during export for the 1.5B is ~6 GB (merged HF + f16 GGUF). Intermediates are deleted afterwards (needs my OK).
+**11. ⏳ OK to download the evaluation tools and datasets in Phase 3-4?**
+LUAR-MUD (~330 MB), StyleDistance (~250-500 MB), a small scoring model for local AI detectors (Qwen2.5-0.5B, ~1 GB), plus each voice's data (mostly small, from tens of MB to a few hundred MB). A full list with sizes comes before anything is downloaded.
+
+Answer:
+
+**12. ⏳ AI detectors: local only, or online too?** No private text is involved anymore, so sending outputs online is fine privacy-wise.
+- A) Local only: Fast-DetectGPT + Binoculars on the Pi.
+- B) A + Sapling's free API.
+- C) B + Pangram (most accurate; ~$0.05 per 100 words, paid) for milestone models.
+
+Recommended: B.
+
+Answer:
+
+**13. ⏳ Which AI tools should the "real input" test set come from?** (ChatGPT, Claude, Gemini, ...)
+These are the AI texts we feed in to test the models. Using several makes the test fair.
+
+Answer:
+
+**14. ⏳ How long is OK to wait for one rewrite on the website?**
+Estimate on the Pi: ~10-15 s (0.5B) to ~30 s (1.5B) for 200 words, one user at a time. A cloud server can come later if there are many users.
+
+Answer:
+
+**15. ⏳ Accept the plan changes D1-D9 in Part 2?** Answer "all", "none", or list them.
+
+Answer:
+
+---
+
+## Later
+
+**16. 🔁 Public API: open to anyone, or keys with a free quota?** (Phase 6)
+
+Answer:
+
+**17. 🔁 Where the website is hosted: the Pi behind a Cloudflare tunnel (like other projects), or a cloud server?** (Phase 6)
+
+Answer:
+
+---
+
+# Part 2: Technical plan (draft)
+
+## How training pairs are made (plain version)
+For each real paragraph by a person (say, JFK), we need an "AI-sounding" version of the same
+paragraph. The model learns: AI version in, real person's version out. Thousands of these AI
+versions have to be written by some AI:
+- **Free open models on Kaggle's GPUs** (e.g. Qwen2.5-7B, Llama-3.1-8B, Mistral-7B), in the same
+  Kaggle sessions we train in. **Chosen**: free and fast, and using several models avoids
+  learning one model's quirks.
+- Not Claude (the API or a Claude subscription): Anthropic's terms restrict using Claude output to
+  train other AI models, and the API costs money. Claude/ChatGPT text is still fine for the
+  **test set** (testing only, no training).
+
+## Model
+- Base candidates: Qwen2.5-0.5B and 1.5B (Apache-2.0, run on the Pi at ~25 / ~10 tok/s at Q4_K_M,
+  estimated), plus one other family for comparison in Phase 5.
+- One shared base model and **one LoRA adapter per voice** (~10-40 MB each). llama.cpp can load an
+  adapter per request, so the website needs only one model in RAM.
+- Training: LoRA r=16 on Kaggle (free T4 GPUs, ~30 GPU-hours/week), early stopping on validation loss.
+
+## Changes carried over from the Phase 1 research
+| # | Change | Why |
+|---|---|---|
+| D1 | Make pairs with 2-3 different helper models, plus random noise edits | Stops the model learning one generator's quirks |
+| D2 | A "real input" test set of genuine ChatGPT/Claude/Gemini texts | It's the real use case |
+| D3 | Tag every chunk with its level and person; chunks of ~80-200 words; split by document; dedup | Gives level/person control |
+| D4 | Phase 5 experiment: LoRA on the Qwen *base* model instead of Instruct | Base models sound less "AI" |
+| D5 | Compare 0.5B vs 1.5B; small gaps were found in prior work | InMyStyle |
+| D6 | Early stopping + a small learning-rate/epoch sweep | Results are sensitive to both |
+| D7 | Style score = LUAR-MUD + StyleDistance + stylometry, vs held-out text of that person and impostors (other voices) | File 03 |
+| D8 | Detectors: Fast-DetectGPT + Binoculars with small scoring models; drop the GPT-2-era RoBERTa detector | File 04 |
+| D9 | Meaning score (all-MiniLM) is always reported next to the style score | It rewards copying the input |
+
+## Experiments (Phase 5)
+- **How many words:** train the same voice on 5k / 10k / 20k / 50k / 100k words; plot score vs words.
+- **Which model:** 0.5B vs 1.5B vs another family; Instruct vs base.
+- **Which level:** compare all 8 voices and 4 levels on the same metrics; older vs newer writers.
+
+## Serving (Phase 6)
+- Python API (FastAPI) + llama.cpp server, in Docker (arm64 images run on the Pi).
+- Endpoints: `POST /rewrite {text, level | person}`, `GET /voices`.
+- Website on top of the same API; API keys and rate limits for outside users.
 
 ## Eval tools
-- Rule-based AI-pattern scorer (stdlib, no download).
-- Stylometry: scikit-learn char 2-5-gram TF-IDF plus function-word frequencies, measured as cosine to held-out text of mine.
-- Meaning preserved: sentence-transformers **all-MiniLM-L6-v2** (~90 MB, Apache-2.0), cosine of input vs output.
-- Optional, secondary: AI-detector classifier (e.g. roberta-base-openai-detector, ~500 MB). Not in the first download list.
-
-## Sources
-[1] Stratosphere, LLM performance on Raspberry Pi 5:
-    https://stratospherelinuxips.readthedocs.io/en/develop/immune/research_rpi_llm_performance.html
-[2] Arm learning path, llama.cpp thread sweep on Pi 5 (qwen2.5-1.5b q4_0: 10.5-12.4 tok/s):
-    https://learn.arm.com/learning-paths/cross-platform/llm-decode-roofline/threads-and-size/
-[3] tinyweights, Run LLMs on Raspberry Pi 5: https://tinyweights.dev/posts/run-llms-raspberry-pi-5/
-[4] Qwen2.5 blog (licenses: 3B = Qwen Research, others Apache-2.0): https://qwenlm.github.io/blog/qwen2.5-llm
-[5] Qwen3.5 small GGUF / architecture notes: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF
+Rule-based AI-pattern score (no download), LUAR-MUD, StyleDistance, sklearn stylometry,
+all-MiniLM-L6-v2 for meaning, Fast-DetectGPT and Binoculars for detection.
