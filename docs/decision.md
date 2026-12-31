@@ -27,12 +27,13 @@ Legend: ✅ answered · ⏳ needs an answer · 🔁 later
 
 **8. ✅ Paper list?** One list, `docs/research/papers.md`. (2026-12-04)
 
-**9a. ✅ First voices (formal side, old vs new)?** (2026-12-31)
+**9a. ✅ First voices (formal side, old vs new): start with these 4.** (2026-12-31)
 - **Theodore Roosevelt** (1900s, history/essays, public domain).
 - **Antonin Scalia** (1986-2016, Supreme Court opinions, public domain).
 - **Roger Ebert** (1967-2013, reviews and blog posts, semi-formal). His writing is copyrighted, so: experiments only, and no name on the public website until the legal side is checked.
 - Considered and dropped: modern NYT writers (copyrighted, and the NYT sues over AI training), VOA (many writers, not one person), pre-1931 writers other than Roosevelt (too old).
-- Possible 4th: a non-NYT journalist (Krauthammer, Royko, Pyle or Ivins), to be decided.
+- **Charles Krauthammer** (1980s-2018, Washington Post opinion columns, formal). Copyrighted: same rule as Ebert.
+- Considered for the journalist slot: Mike Royko, Ernie Pyle, Molly Ivins.
 
 ---
 
