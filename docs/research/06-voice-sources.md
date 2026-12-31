@@ -11,6 +11,8 @@ Target per voice: ~100k clean words for the "how many words" experiments (5k-100
 | Antonin Scalia | 1986-2016 | Public domain (court opinions) | CourtListener API (Free Law Project) | 2-4M | Medium (strip citations) |
 | Roger Ebert | 1967-2013 | **Copyrighted** (Ebert Digital / rogerebert.com) | rogerebert.com archive | 4-7M | Medium (scrape politely, check terms) |
 | Ronald Reagan | 1982-1989 | Public domain (presidential works) | Reagan Library radio addresses; American Presidency Project | ~230k (radio) + millions (other speeches) | Easy |
+| Aaron Swartz | 2002-2012 | Open license CC BY-NC-SA 4.0 | aaronsw.com blog archive; book PDF | 300-500k (est.) | Easy |
+| ~~Roger Ebert~~ | dropped 2026-12-31 (copyrighted, replaced by Swartz) | | | | |
 | ~~Charles Krauthammer~~ | dropped 2026-12-31 (copyrighted, replaced by Reagan) | | | | |
 
 All four have far more than 100k words, so data volume is not the risk. Cleaning and legal care are.
@@ -31,6 +33,12 @@ All four have far more than 100k words, so data volume is not the risk. Cleaning
 - **Amount:** Metacritic lists ~5,500 reviews by him; scraped totals reach 9,000+. At ~700-900 words each: 4-7M words.
 - **Legal:** copyrighted. **Read the full rogerebert.com terms of use before scraping** (the search only showed part of it). Scrape slowly (1 request every few seconds), keep the raw text on the Pi only, never publish it in the repo. Training-only use, no name on the public website until checked (decision.md).
 - **Cleaning:** the site also hosts other critics; keep only pieces with Ebert as the byline. Remove star ratings, cast lists, and comments.
+
+## 6. Aaron Swartz (added 2026-12-31, replaces Ebert)
+- **Where:** his blog *Raw Thought*, full archive at aaronsw.com/weblog/fullarchive (posts ~2002-2012). Book edition *Raw Thought, Raw Nerve* (Discovery Publisher, 2014/2016) as a backup copy: https://www.discoverypublisher.com/site/wp-content/uploads/2016/10/Aaron-Swartz_Raw-Thought_Raw-Nerve.pdf (also on the Internet Archive).
+- **License:** the book states "Copyright © Aaron Swartz, under BY-NC-SA 4.0 license as stated by Dr Sean B. Palmer" (his literary executor). Confirm on the blog itself; aaronsw.com refused our fetcher on 2026-12-31 (TLS error), so try the Internet Archive copy.
+- **Amount:** estimate 300-500k words, to be counted.
+- **Cleaning:** drop quoted text from others, reader comments, link-only posts, code.
 
 ## 5. Ronald Reagan (added 2026-12-31)
 - **Where:** Reagan Presidential Library (reaganlibrary.gov) publishes his speeches, including ~330 Saturday radio addresses (1982-1989); the UCSB American Presidency Project has the Public Papers of the Presidents. Presidential speeches are US government works, so public domain.

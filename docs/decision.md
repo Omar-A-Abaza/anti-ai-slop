@@ -32,10 +32,12 @@ Legend: ✅ answered · ⏳ needs an answer · 🔁 later
 |---|---|---|---|
 | **Theodore Roosevelt** | 1900s | Formal, old (history, essays) | Public domain |
 | **Antonin Scalia** | 1986-2016 | Formal, modern (Supreme Court opinions) | Public domain |
-| **Roger Ebert** | 1967-2013 | Semi-formal, opinionated critic (reviews, blog) | Copyrighted; used **non-commercially**, credited by name. Raw text never goes in the repo; check rogerebert.com terms before collecting; check the model doesn't repeat reviews word for word |
+| **Aaron Swartz** | 2002-2012 | Semi-formal, opinionated blog (*Raw Thought*) | Open license CC BY-NC-SA 4.0 (non-commercial, credit by name, share the model under the same license). License stated in the book edition; still to confirm on the blog itself |
 | **Ronald Reagan** | 1982-1989 | Conversational, spoken (Saturday radio addresses) | Public domain (presidential works) |
 
-- Considered and dropped: Charles Krauthammer (copyrighted, replaced by Reagan), modern NYT writers (copyrighted, the NYT sues over AI training), VOA (many writers), pre-1931 writers like Mencken and Lippmann (too old), Cory Doctorow (open license, but alive and an AI critic).
+- **The website shows this table** so users know which style they are picking.
+- Present Swartz respectfully: credit him and link to his original writing.
+- Considered and dropped: Roger Ebert (copyrighted, replaced by Swartz), Charles Krauthammer (copyrighted, replaced by Reagan), modern NYT writers (copyrighted, the NYT sues over AI training), VOA (many writers), pre-1931 writers like Mencken and Lippmann (too old), Cory Doctorow (open license, but alive and an AI critic).
 - Casual (tweets) and email levels come later.
 
 ---
